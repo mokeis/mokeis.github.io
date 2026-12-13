@@ -1,208 +1,298 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>クトゥルフ能力値 × 人間統計換算器 v3</title>
+<title>能力値換算ラボ v4</title>
 <style>
-:root{color-scheme:dark;--panel:#141c25;--line:#293746;--text:#e8eef5;--muted:#9eacbb;--accent:#91cdbb;--gold:#d4b477;--bad:#e2a18e}
+:root{--bg:#f5f6f8;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#0f766e;--acc-s:rgba(15,118,110,.18);--warn:#b45309;--bad:#be123c}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#0b1015,#101923 60%,#0b1015);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Noto Sans JP",sans-serif}
-main{max-width:1080px;margin:auto;padding:25px 16px 60px}
-h1{font-size:clamp(1.3rem,3vw,1.9rem);margin:0 0 6px}h2{font-size:1rem;margin:0 0 10px}h3{font-size:.9rem;color:var(--accent);margin:14px 0 6px}
-p{margin:6px 0;color:var(--muted)}.eyebrow{color:var(--accent);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px;margin-top:14px}
-.s12{grid-column:span 12}.s6{grid-column:span 6}
-.card{background:linear-gradient(160deg,var(--panel),#101720);border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:0 8px 28px #0002;min-width:0}
-label{display:block;font-size:.8rem;color:var(--muted);margin:6px 0 4px}
-input,select{width:100%;border:1px solid var(--line);background:#0a1118;color:var(--text);padding:9px 10px;border-radius:8px;font:inherit;min-width:0}
-input[type=range]{padding:0;accent-color:var(--accent);margin-top:6px}
-input:focus,select:focus{outline:1px solid var(--accent)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.row4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.num{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:750;color:var(--accent);letter-spacing:-.03em;line-height:1.2}
-.metric{font-size:1.15rem;font-weight:650;margin:6px 0}
-.track{height:8px;border-radius:20px;background:#2a3745;overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:linear-gradient(90deg,#648d9c,var(--accent))}
-.small{font-size:.78rem;color:var(--muted)}
-.warn{border-left:3px solid var(--gold);padding:7px 11px;background:#d4b4770f;color:#d8dde3;font-size:.84rem;margin:8px 0}
-.warn.bad{border-left-color:var(--bad);color:#f1d3c9}
-.badge{display:inline-block;font-size:.7rem;border:1px solid #405263;border-radius:20px;padding:0 7px;margin-left:4px;white-space:nowrap}
-table{border-collapse:collapse;width:100%;font-size:.82rem}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
-tr.pick{cursor:pointer}tr.pick:hover td{background:#1a2733}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 18px 60px;display:grid;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:1.45rem;margin:2px 0 0;letter-spacing:-.01em}
+h2{font-size:.95rem;margin:0 0 10px}
+.eyebrow{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.small{font-size:.78rem;color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 2px #0f172a0a}
+.seg{display:inline-flex;background:#e9edf2;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0f172a1a;font-weight:600}
+.controls{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.ctl.wide{grid-column:span 2}
+label{display:block;font-size:.76rem;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 10px;border-radius:9px;font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid var(--acc-s);border-color:var(--acc)}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+svg{width:100%;height:auto;display:block;cursor:crosshair;user-select:none}
+.sum .big{font-size:1.9rem;font-weight:720;color:var(--acc);letter-spacing:-.02em;line-height:1.15;margin:4px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:14px 0;font-size:.88rem}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.warn{border-left:3px solid var(--bad);background:#fff1f2;color:#881337;padding:8px 10px;border-radius:6px;font-size:.82rem;margin:10px 0}
+.badge{display:inline-block;font-size:.68rem;border:1px solid;border-radius:20px;padding:0 7px;margin-left:4px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.83rem}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:.76rem}
+tr.pick{cursor:pointer}tr.pick:hover td{background:#f1f5f9}
 .tw{overflow:auto}
-button{border:1px solid var(--line);background:#22313d;color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
-a{color:var(--accent);overflow-wrap:anywhere}
-details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;color:#d8e3ec;font-weight:600}
-.ref{border-top:1px solid var(--line);padding:8px 0;font-size:.8rem}.ref b{color:#dce5ed}
-footer{padding:16px 2px;color:var(--muted);font-size:.76rem}
-@media(max-width:720px){.s6{grid-column:span 12}.row3,.row4{grid-template-columns:1fr 1fr}}
+button.ghost{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;cursor:pointer;font:inherit}
+details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;font-weight:600}
+.ref{border-top:1px solid var(--line);padding:9px 0;font-size:.8rem}
+a{color:var(--acc);overflow-wrap:anywhere}
+.note{font-size:.8rem;color:var(--mut);margin:8px 0 0}
+.settings{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:12px;align-items:end}
+footer{font-size:.74rem;color:var(--mut);padding:4px 2px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.ctl.wide{grid-column:span 2}.settings{grid-template-columns:1fr 1fr}}
 </style></head>
 <body><main>
-<header><div class="eyebrow">Call of Cthulhu · Statistical conversion</div>
-<h1>クトゥルフ能力値 × 人間統計換算器 v3</h1>
-<p>ゲーム側の上位率と現実側の上位率を同じものとして対応させます。4つの欄のどれかを入力すると、残りが自動で計算されます。</p></header>
 
-<section class="card"><h2>入力（どこに入れても残りを計算）</h2>
-<div class="row2">
-<div><label for="stat">能力値</label><select id="stat"></select></div>
-<div><label for="preset">現実側の指標</label><select id="preset"></select></div>
-</div>
-<div class="row4">
-<div><label for="g">ゲーム値（通常値×5）</label><input id="g" type="number" step="any"><input id="gr" type="range" min="0" max="200" step="1"></div>
-<div><label for="gp">ゲーム側 上位%</label><input id="gp" type="number" step="any" min="0" max="100"></div>
-<div><label for="h">現実の測定値 <span id="unit" class="small"></span></label><input id="h" type="number" step="any"></div>
-<div><label for="hp">現実側 上位%（優秀な方）</label><input id="hp" type="number" step="any" min="0" max="100"></div>
-</div>
-<p id="diceInfo" class="small"></p>
+<header class="top">
+ <div><div class="eyebrow">Call of Cthulhu × 人間統計</div><h1>能力値換算ラボ v4</h1></div>
+ <div class="seg" id="edSeg" role="group" aria-label="版">
+  <button data-ed="7" aria-pressed="true">7版</button><button data-ed="6" aria-pressed="false">6版</button>
+ </div>
+</header>
+
+<section class="panel controls">
+ <div class="ctl"><label for="stat">能力値</label><select id="stat"></select></div>
+ <div class="ctl wide"><label for="preset">現実側の指標</label><select id="preset"></select></div>
+ <div class="ctl"><label for="g">通常値（小数可）</label><input id="g" type="number" step="any"></div>
+ <div class="ctl"><label for="h">現実の測定値 <span id="unit" class="small"></span></label><input id="h" type="number" step="any"></div>
+ <div class="ctl"><label for="p">上位%（共通）</label><input id="p" type="text" inputmode="decimal" placeholder="例 3.2 / 1.5e-9"></div>
 </section>
 
-<div class="grid">
-<section class="card s6"><h2>ゲーム側（ダイス）</h2><div id="gOut"></div></section>
-<section class="card s6"><h2>現実側（統計）</h2><div id="hOut"></div></section>
-
-<section class="card s12"><h2>統計モデルの設定</h2>
-<div class="row3">
-<div><label for="mu">平均 μ</label><input id="mu" type="number" step="any"></div>
-<div><label for="sd">標準偏差 σ</label><input id="sd" type="number" step="any" min="0.000001"></div>
-<div><label for="dir">優秀な方向</label><select id="dir"><option value="high">値が高いほど上位</option><option value="low">値が低いほど上位</option></select></div>
+<div class="layout">
+ <section class="panel">
+  <h2>現実側の正規分布 <span class="small">（グラフ上をなぞると連動、クリックで確定）</span></h2>
+  <svg id="cH" viewBox="0 0 720 250"></svg>
+  <h2 style="margin-top:18px">ダイス側の分布（ゲーム値）</h2>
+  <svg id="cG" viewBox="0 0 720 210"></svg>
+  <p class="note" id="edNote"></p>
+ </section>
+ <aside class="panel sum" id="sum"></aside>
 </div>
-<p id="srcNote" class="small"></p><button id="reset">指標の初期値に戻す</button>
+
+<section class="panel">
+ <h2>統計モデルの設定</h2>
+ <div class="settings">
+  <div><label for="mu">平均 μ</label><input id="mu" type="number" step="any"></div>
+  <div><label for="sd">標準偏差 σ</label><input id="sd" type="number" step="any" min="0.000001"></div>
+  <div><label for="dir">優秀な方向</label><select id="dir"><option value="high">値が高いほど上位</option><option value="low">値が低いほど上位</option></select></div>
+  <div><button class="ghost" id="reset">初期値に戻す</button></div>
+ </div>
+ <p class="note" id="srcNote"></p>
 </section>
 
-<section class="card s12"><h2>代理指標（同じ上位%での換算）</h2><p class="small">行をクリックすると、その指標を現実側に選択します。⚠は物理的な上限・下限を超える換算です。</p><div id="proxy" class="tw"></div></section>
-<section class="card s12"><h2>全能力値（同じ上位%での換算）</h2><p class="small">行をクリックすると、その能力値に切り替えます。</p><div id="allStat" class="tw"></div></section>
-<section class="card s12"><h2>指標一覧・出典</h2><div id="list"></div><h3>参照資料</h3><div id="refs"></div></section>
-</div>
-<footer>単一HTML・オフライン動作。「仮置き」「仮想」の値は出典が確定していない、または現実に単一の統計が存在しない尺度です。異なる年齢・性別・測定方法を混ぜて比較しないこと。</footer>
+<section class="panel"><h2>代理指標（同じ上位%での換算）</h2><p class="note">行をクリックするとその指標を選択します。⚠は人類の現実的な範囲の外です。</p><div id="proxy" class="tw"></div></section>
+<section class="panel"><h2>全能力値（同じ上位%での換算）</h2><div id="allStat" class="tw"></div></section>
+<section class="panel"><h2>指標一覧と出典</h2><div id="list"></div></section>
+<section class="panel"><h2>参照資料</h2><div id="refs"></div></section>
+<footer>単一HTMLでオフライン動作します。「仮置き」「仮想」の値は出典が確定していない、または現実に単一の統計が存在しない尺度です。異なる年齢・性別・測定方法の値を混ぜて比較しないでください。</footer>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
+const LN10=Math.LN10, LN100=Math.log(100), SQ2=Math.SQRT2;
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const sdv=(a,m)=>Math.sqrt(mean(a.map(x=>(x-m)**2)));
-function erf(x){let s=x<0?-1:1;x=Math.abs(x);let t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
-const cdf=z=>.5*(1+erf(z/Math.SQRT2));
-function invcdf(p){p=Math.max(1e-15,Math.min(1-1e-15,p));const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-.00778489400243029,-.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[.00778469570904146,.32246712907004,2.445134137143,3.75440866190742];let q,r;if(p<.02425){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}if(p>1-.02425){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}q=p-.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+
+/* ---------- 正規分布（極端な値まで対応：対数域で計算） ---------- */
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+const Phi=z=>.5*erfc(-z/SQ2);
+const lnphi=z=>-z*z/2-.9189385332;
+// ln Q(z) = ln P(Z > z)。大きい z では連分数で対数域のまま計算
+function lnQ(z){if(z<6)return Math.log(.5*erfc(z/SQ2));let t=z;for(let k=60;k>0;k--)t=z+k/t;return lnphi(z)-Math.log(t)}
+// 単調増加の関数 fn(z)=t を二分法で解く
+function solve(fn,t,lo,hi){for(let i=0;i<200;i++){const m=(lo+hi)/2;if(fn(m)<t)lo=m;else hi=m}return (lo+hi)/2}
+const wFromCum=c=>solve(Phi,c,-60,60);           // 下からの累積割合 → z
+const wFromLQ=L=>solve(z=>-lnQ(z),-L,-60,1e5);   // ln(上位割合) → z
 
 /* ---------- ダイス ---------- */
-const DT={"3d6":{d:[6,6,6],a:0,m:5,l:"3D6×5"},"2d6+6":{d:[6,6],a:6,m:5,l:"(2D6+6)×5"},"3d6+3":{d:[6,6,6],a:3,m:5,l:"(3D6+3)×5"}};
-const ST=[["STR","STR 筋力","3d6"],["CON","CON 体力","3d6"],["DEX","DEX 敏捷性","3d6"],["APP","APP 外見","3d6"],["POW","POW 精神力","3d6"],["SIZ","SIZ 体格","2d6+6"],["INT","INT 知性","2d6+6"],["EDU","EDU 教育","3d6+3"]].map(([id,label,dice])=>({id,label,dice}));
-const cache={};
-function dist(t){if(cache[t])return cache[t];const c=DT[t];let d=[0];for(const s of c.d){const n=[];for(const x of d)for(let k=1;k<=s;k++)n.push(x+k);d=n}const a=d.map(x=>(x+c.a)*c.m);const m=mean(a);return cache[t]={a,m,s:sdv(a,m),lo:Math.min(...a),hi:Math.max(...a),u:[...new Set(a)].sort((x,y)=>x-y)}}
+const DT={"3d6":{d:[6,6,6],a:0},"2d6+6":{d:[6,6],a:6}};
+const DL={"3d6":"3D6×5","2d6+6":"(2D6+6)×5"};
+const STATS=[["STR","STR 筋力"],["CON","CON 体力"],["SIZ","SIZ 体格"],["DEX","DEX 敏捷性"],["APP","APP 外見"],["INT","INT 知性"],["POW","POW 精神力"],["EDU","EDU 教育"],["LUCK","LUCK 幸運"]].map(([id,label])=>({id,label}));
+// 版ごとのダイス定義。6版のLUCKは資料により2D6+6とされるが要確認
+const ED={7:{STR:"3d6",CON:"3d6",SIZ:"2d6+6",DEX:"3d6",APP:"3d6",INT:"2d6+6",POW:"3d6",EDU:"2d6+6",LUCK:"3d6"},
+          6:{STR:"3d6",CON:"3d6",SIZ:"2d6+6",DEX:"3d6",APP:"3d6",INT:"2d6+6",POW:"3d6",EDU:"2d6+6",LUCK:"2d6+6"}};
+const C={};
+function dist(k){const M=S.ed===6?1:5,key=k+"|"+M;if(C[key])return C[key];let d=[0];for(const s of DT[k].d){const n=[];for(const x of d)for(let j=1;j<=s;j++)n.push(x+j);d=n}
+ const a=d.map(x=>(x+DT[k].a)*M),m=mean(a),u=[...new Set(a)].sort((x,y)=>x-y),pm=u.map(v=>a.filter(x=>x===v).length/a.length);
+ return C[key]={M,m,s:sdv(a,m),lo:u[0],hi:u[u.length-1],u,pm}}
 // ゲーム値 → 下からの累積割合（範囲内は離散、範囲外は正規近似）
-function gCum(g,t){const o=dist(t);if(g<o.lo||g>o.hi)return cdf((g-o.m)/o.s);const lt=o.a.filter(x=>x<g).length,eq=o.a.filter(x=>x===g).length;return (lt+eq/2)/o.a.length}
-// 累積割合 → ゲーム値
-function gFromCum(c,t){const o=dist(t);if(c<gCum(o.u[0],t)||c>gCum(o.u[o.u.length-1],t))return o.m+invcdf(c)*o.s;for(const v of o.u)if(gCum(v,t)>=c)return v;return o.hi}
+// 各出目（5刻み）を幅5の一様区間とみなし、小数の値も連続的に扱う
+function gCum(g,k){const o=dist(k),M=o.M,h=M/2;if(g<o.lo-h||g>o.hi+h)return Phi((g-o.m)/o.s);let c=0;o.u.forEach((v,i)=>{c+=o.pm[i]*Math.max(0,Math.min(1,(g-v+h)/M))});return c}
+function gFromW(w,k){const o=dist(k),gn=o.m+o.s*w,h=o.M/2;if(gn<o.lo-h||gn>o.hi+h)return gn;return solve(x=>gCum(x,k),Phi(w),o.lo-h,o.hi+h)}
+function wFromG(g,k){const o=dist(k),h=o.M/2;if(g<o.lo-h||g>o.hi+h)return (g-o.m)/o.s;return wFromCum(gCum(g,k))}
 
 /* ---------- 現実側の指標 ---------- */
-const BC={"実測":"#9fe0bf","近似":"#a9d0ef","仮置き":"#e7cc92","仮想":"#aab4bf"};
+const BC={"実測":"#047857","近似":"#1d4ed8","仮置き":"#b45309","仮想":"#64748b"};
 const badge=s=>`<span class="badge" style="color:${BC[s]};border-color:${BC[s]}">${s}</span>`;
-const S_={
+const SRC={
 cdc:{n:"CDC/NCHS Anthropometric Reference Data 2021–2023（NHANES）",u:"https://www.ncbi.nlm.nih.gov/books/NBK620761/",d:"米国成人の身長・体重・BMI・腹囲の性別・年齢別参照値。"},
 grip:{n:"Werle et al. 2009；DZHK Grip force SOP (2023)",u:"https://service4studies.dzhk.de/fileadmin/Service4Studies/Downloads/Studienzentren/SOP/DZHK-SOP-C-09_Grip_force_V1.0.pdf",d:"健常なスイス成人の利き手握力。測定器・姿勢で差が出る。"},
 rt:{n:"Frontiers in Aging Neuroscience (2020), 10.3389/fnagi.2020.00062",u:"https://www.frontiersin.org/articles/10.3389/fnagi.2020.00062/full",d:"約1万人のオンライン反応時間課題。代表標本ではない。"},
-gait:{n:"Normal gait speed varies by age and sex but not by geographical region (2022)",u:"https://pubmed.ncbi.nlm.nih.gov/36528509/",d:"健康な地域在住成人51,248人のメタ解析。快適歩行速度。"},
+gait:{n:"Normal gait speed varies by age and sex but not by geographical region (2022)",u:"https://pubmed.ncbi.nlm.nih.gov/36528509/",d:"健康な地域在住成人のメタ解析。快適歩行速度。"},
 vo2:{n:"FRIEND Registry / Kaminsky et al. 2015",u:"https://pubmed.ncbi.nlm.nih.gov/26048943/",d:"運動負荷検査受診者のVO₂max基準。一般人口そのものではない。"},
-estat:{n:"e-Stat（政府統計の総合窓口）・国民健康・栄養調査",u:"https://www.e-stat.go.jp/",d:"日本の身長等。ここでは概算値。最新の公表表で要検証。"},
+estat:{n:"e-Stat（政府統計の総合窓口）・国民健康・栄養調査",u:"https://www.e-stat.go.jp/",d:"日本成人の身長。ここでは概算値。最新の公表表で要検証。"},
 wa:{n:"World Athletics — 100 metres",u:"https://worldathletics.org/disciplines/sprint-event/100-metres",d:"男子100m世界記録は9秒58（ボルト, 2009）。エリートの目安であり一般人口の分布ではない。"},
-apa:{n:"American Psychological Association — Intelligence testing",u:"https://www.apa.org/topics/intelligence/testing",d:"IQは検査ごとの標準化尺度。平均100・SD15は慣例的な定義。"},
+apa:{n:"American Psychological Association — Intelligence testing",u:"https://www.apa.org/topics/intelligence/testing",d:"IQは検査ごとの標準化尺度。平均100・SD15は慣例。"},
 ph:{n:"仮置き（出典未確定）",u:"",d:"実測の出典を確認できていない値。統計として扱わず、実データで置き換えること。"},
 virt:{n:"仮想尺度（ゲーム用）",u:"",d:"現実に単一の普遍的な統計は存在しない。比較の枠組みとしてのみ使用。"}
 };
-// [id, 能力値, 名称, 単位, μ, σ, 優秀方向, 状態, 出典キー, 注, 追加オプション]
+// [id, 能力値, 名称, 単位, μ, σ, 優秀方向, 状態, 出典, 注, 追加]
 const P=[
 ["grip_m","STR","握力・男性20–24歳（利き手）","kg",53.9,8.7,"high","実測","grip","スイス健常成人の参照値"],
 ["grip_f","STR","握力・女性20–24歳（利き手）","kg",33.4,5.4,"high","実測","grip","同上"],
 ["grip_m30","STR","握力・男性30–34歳（利き手）","kg",55,7.1,"high","実測","grip","同上"],
 ["grip_f30","STR","握力・女性30–34歳（利き手）","kg",33.8,5.9,"high","実測","grip","同上"],
-["vc_m","CON","肺活量・男性20代","L",4.1,.6,"high","仮置き","ph","体格差が大きい。要出典確認"],
-["rhr","CON","安静時心拍数・成人","bpm",70,10,"low","仮置き","ph","低いほど上位。年齢・運動習慣で大きく変動"],
-["vo2_m","CON","VO₂max・男性20–29歳","mL/kg/min",48,9,"high","近似","vo2","検査受診者の概算モデル"],
-["vo2_f","CON","VO₂max・女性20–29歳","mL/kg/min",38,8,"high","近似","vo2","同上"],
-["walk","CON","快適歩行速度・成人（年齢混合）","m/s",1.2,.2,"high","近似","gait","粗い便宜モデル"],
+["w_m","SIZ","体重・男性20歳以上（米国）","kg",90.3,20,"high","近似","cdc","σは百分位幅からの概算"],
+["w_f","SIZ","体重・女性20歳以上（米国）","kg",77.8,20,"high","近似","cdc","同上"],
 ["h_m_us","SIZ","身長・男性20歳以上（米国）","cm",175.1,7.6,"high","近似","cdc","NHANES 2021–23。σは百分位幅からの近似"],
 ["h_f_us","SIZ","身長・女性20歳以上（米国）","cm",161.2,7,"high","近似","cdc","同上"],
 ["h_m_jp","SIZ","身長・男性20歳以上（日本）","cm",170.7,5.8,"high","近似","estat","国民健康・栄養調査の概算。要検証"],
 ["h_f_jp","SIZ","身長・女性20歳以上（日本）","cm",158,5.5,"high","近似","estat","同上"],
-["h_m_w","SIZ","身長・男性成人（全世界）","cm",171,7,"high","仮置き","ph","各国統計をまたぐ仮置き。要出典確認"],
+["h_m_w","SIZ","身長・男性成人（全世界）","cm",171,7,"high","仮置き","ph","各国統計をまたぐ仮置き"],
 ["h_f_w","SIZ","身長・女性成人（全世界）","cm",159,7,"high","仮置き","ph","同上"],
-["w_m","SIZ","体重・男性20歳以上（米国）","kg",90.3,20,"high","近似","cdc","σは百分位幅からの概算"],
-["w_f","SIZ","体重・女性20歳以上（米国）","kg",77.8,20,"high","近似","cdc","同上"],
-["waist_m","SIZ","腹囲・男性20歳以上（米国）","cm",103,20,"high","近似","cdc","体格の代理として限定的"],
 ["bmi_m","SIZ","BMI・男性20歳以上（米国）","kg/m²",29,5.5,"high","近似","cdc","体脂肪・筋肉量は区別しない"],
-["rt_s","DEX","単純反応時間","ms",318,64,"low","近似","rt","オンライン課題・10–70歳。端末差に注意",{lim:[100,2000]}],
-["rt_c","DEX","選択反応時間","ms",919,250,"low","近似","rt","認知的な選択を含む",{lim:[150,5000]}],
+["vc_m","CON","肺活量・男性20代","L",4.1,.6,"high","仮置き","ph","体格差が大きい"],
+["rhr","CON","安静時心拍数・成人","bpm",70,10,"low","仮置き","ph","低いほど上位"],
+["vo2_m","CON","VO₂max・男性20–29歳","mL/kg/min",48,9,"high","近似","vo2","検査受診者の概算"],
+["vo2_f","CON","VO₂max・女性20–29歳","mL/kg/min",38,8,"high","近似","vo2","同上"],
 ["spr_m","DEX","100m平均速度・男性成人（全力）","km/h",21.5,3,"high","仮置き","ph","100m換算時間を表示。人類の上限は約44.7 km/h",{t:1,lim:[0,44.7]}],
 ["spr_f","DEX","100m平均速度・女性成人（全力）","km/h",18.5,2.8,"high","仮置き","ph","同上",{t:1,lim:[0,44.7]}],
 ["spr_e","DEX","100m平均速度・男子エリート","km/h",36,1.5,"high","近似","wa","世界記録の平均速度は約37.6 km/h。一般人口ではない",{t:1,lim:[0,44.7]}],
+["rt_s","DEX","単純反応時間","ms",318,64,"low","近似","rt","オンライン課題・10–70歳",{lim:[100,2000]}],
+["rt_c","DEX","選択反応時間","ms",919,250,"low","近似","rt","認知的な選択を含む",{lim:[150,5000]}],
 ["gait_m","DEX","快適歩行速度・男性40–49歳","m/s",1.4,.15,"high","近似","gait","通常歩行であり全力疾走ではない"],
-["gait_f80","DEX","快適歩行速度・女性80歳以上","m/s",.97,.2,"high","近似","gait","年齢群が異なり若年比較には不適"],
 ["slj_m","DEX","立ち幅跳び・男性20代","cm",225,25,"high","仮置き","ph","要出典確認"],
 ["vj_m","DEX","垂直跳び・男性20代","cm",50,9,"high","仮置き","ph","要出典確認"],
+["app","APP","外見評価・仮想尺度","点",50,15,"high","仮想","virt","客観的な普遍尺度はない"],
 ["iq","INT","IQ（標準化尺度）","IQ",100,15,"high","仮想","apa","検査ごとに規準は異なる"],
 ["mem","INT","記憶力・標準得点モデル","点",100,15,"high","仮想","virt","単一の普遍尺度は存在しない"],
-["rea","INT","推理力・標準得点モデル","点",100,15,"high","仮想","virt","同上"],
-["edu","EDU","教育年数・成人","年",12,3,"high","仮置き","ph","国・制度で大きく異なる"],
-["app","APP","外見評価・仮想尺度","点",50,15,"high","仮想","virt","客観的な普遍尺度はない"],
 ["will","POW","意志力・仮想尺度","点",50,15,"high","仮想","virt","単一の客観測定値はない"],
-["luck","POW","幸運・確率仮想尺度","点",50,15,"high","仮想","virt","人口統計はない"]
+["edu","EDU","教育年数・成人","年",12,3,"high","仮置き","ph","国・制度で大きく異なる"],
+["hr_max","CON","最大心拍数（220−年齢の式・20代想定）","bpm",195,8,"high","仮置き","ph","年齢式による推定。個人差が大きい"],
+["bmr_m","SIZ","基礎代謝量・男性20代","kcal/日",1500,150,"high","仮置き","ph","要出典確認。体格に比例"],
+["luck","LUCK","幸運・仮想尺度","点",50,15,"high","仮想","virt","現実の統計はない。上位%を「何人に1人」で読むための目安"]
 ].map(([id,stat,label,unit,mu,sd,dir,st,src,note,o={}])=>({id,stat,label,unit,mu,sd,dir,st,src,note,...o}));
-
-/* ---------- 状態 ---------- */
-// q = 優秀な方の上位割合（0〜1）。ゲーム側も現実側もこの値を共有する
-let S={stat:"DEX",pid:"spr_m",q:.5,mu:21.5,sd:3,dir:"high"};
-const PR=id=>P.find(p=>p.id===id), SO=id=>ST.find(s=>s.id===id), dk=()=>SO(S.stat).dice;
-const hcum=(q,dir)=>dir==="low"?q:1-q;           // 現実側の下からの累積割合
-const hv=c=>S.mu+invcdf(c)*S.sd;                   // 累積割合 → 測定値
-const qFromH=h=>{const c=cdf((h-S.mu)/S.sd);return S.dir==="low"?c:1-c};
+const PR=id=>P.find(p=>p.id===id);
 const flag=(p,v)=>!!p.lim&&(v<p.lim[0]||v>p.lim[1]);
-const num=id=>{const e=$(id);return e.value===""?NaN:+e.value};
-const f=(x,n=2)=>{if(!isFinite(x))return"—";if(x!==0&&Math.abs(x)<1e-3)return x.toExponential(2);return String(+x.toFixed(n))};
-const pc=q=>{const v=q*100;if(v===0)return"0%";return v<1?(+v.toFixed(4))+"%":(+v.toFixed(2))+"%"};
-const sv=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
 
-function render(){
- S.q=Math.min(1,Math.max(0,S.q));
- const s=SO(S.stat),p=PR(S.pid),q=S.q,o=dist(s.dice);
- const g=gFromCum(1-q,s.dice),H=hv(hcum(q,S.dir));
- sv("g",f(g,1));sv("gr",Math.max(0,Math.min(200,Math.round(g))));sv("gp",f(q*100,4));
- sv("h",f(H,2));sv("hp",f(q*100,4));
- sv("mu",S.mu);sv("sd",S.sd);$("dir").value=S.dir;
- $("diceInfo").textContent="ダイス方式: "+DT[s.dice].l+"。ゲーム値は通常値の5倍。";
- const inR=g>=o.lo&&g<=o.hi;
- $("gOut").innerHTML=`<div class="num">上位 ${pc(q)}</div><div class="small">この値以下の割合 ${pc(1-q)}</div>
- <div class="track"><i style="width:${Math.max(0,Math.min(100,(1-q)*100))}%"></i></div>
- <div class="metric">ゲーム値 ${f(g,1)}（通常値 ${f(g/5,1)}）</div>
- <p class="small">${inR?"ダイスの全組合せによる離散分布で算出。":"ダイスの実現範囲（"+o.lo+"–"+o.hi+"）の外のため正規近似で外挿。"}平均 ${f(o.m,2)}、SD ${f(o.s,2)}、範囲 ${o.lo}–${o.hi}。</p>`;
- const cH=hcum(q,S.dir);
- let extra=p.t&&H>0?`<div class="metric">100m換算 ${f(360/H,2)} 秒</div>`:"";
- $("hOut").innerHTML=`<div class="num">上位 ${pc(q)}</div><div class="small">この値以下の割合 ${pc(cH)}</div>
- <div class="track"><i style="width:${Math.max(0,Math.min(100,(1-cH)*100))}%"></i></div>
- <div class="metric">${f(H,2)} ${p.unit}</div>${extra}
- ${flag(p,H)?`<div class="warn bad">⚠ 人類の現実的な範囲（${p.lim[0]}–${p.lim[1]}）の外。この換算は到達不可能な水準です。</div>`:""}
- <p class="small">${p.label} ${badge(p.st)}　平均 ${p.mu}、SD ${p.sd}。正規分布近似。${p.note}</p>`;
- $("proxy").innerHTML=`<table><tr><th>指標</th><th>換算値</th><th>単位</th><th>100m換算</th><th>状態</th></tr>${P.filter(x=>x.stat===S.stat).map(x=>{const v=x.mu+invcdf(hcum(q,x.dir))*x.sd;return `<tr class="pick" onclick="pick('${x.id}')"><td>${x.label}</td><td>${f(v,2)}${flag(x,v)?" ⚠":""}</td><td>${x.unit}</td><td>${x.t&&v>0?f(360/v,2)+" 秒":"—"}</td><td>${badge(x.st)}</td></tr>`}).join("")}</table>`;
- $("allStat").innerHTML=`<table><tr><th>能力値</th><th>ダイス</th><th>ゲーム値</th><th>通常値</th></tr>${ST.map(x=>{const gg=gFromCum(1-q,x.dice);return `<tr class="pick" onclick="chooseStat('${x.id}')"><td>${x.label}</td><td>${DT[x.dice].l}</td><td>${f(gg,1)}</td><td>${f(gg/5,1)}</td></tr>`}).join("")}</table>`;
+/* ---------- 状態：w が共通の標準化スコア。ゲーム側も現実側もこの w で対応する ---------- */
+let S={stat:"DEX",pid:"spr_m",ed:7,w:0,mu:21.5,sd:3,dir:"high"};
+let hov=null;
+const dk=()=>ED[S.ed][S.stat];
+const hFromW=w=>S.dir==="high"?S.mu+S.sd*w:S.mu-S.sd*w;
+const wFromH=h=>S.dir==="high"?(h-S.mu)/S.sd:(S.mu-h)/S.sd;
+
+// 上位割合の表示。極端に小さい場合は 10^n 形式
+function pStr(L){const v=L+LN100;if(v>-690){const x=Math.exp(v);return (x<1e-3?x.toExponential(2):String(+x.toPrecision(3)))+"%"}const e=v/LN10,E=Math.floor(e);return (10**(e-E)).toFixed(2)+"×10^"+E+"%"}
+// 入力欄用（数値として読み戻せる形）
+function pInput(L){const v=L+LN100;if(v>-690)return String(+Math.exp(v).toPrecision(4));const e=v/LN10,E=Math.floor(e);return (10**(e-E)).toFixed(3)+"e"+E}
+// 入力された上位%（a e b 形式を含む）→ ln(上位割合)
+function parseP(s){const m=/^\s*([\d.]+)e(-?\d+)\s*$/i.exec(s);if(m)return Math.log(+m[1])+(+m[2])*LN10-LN100;const n=Number(s);return n>0?Math.log(n/100):NaN}
+function oneIn(L){const n=Math.exp(-L);if(n<1e15)return `約${n<10?n.toFixed(1):Math.round(n).toLocaleString("ja-JP")}人に1人`;return `約10^${(-L/LN10).toFixed(0)}人に1人`}
+const f=(x,n=2)=>{if(!isFinite(x))return"—";if(x!==0&&Math.abs(x)<1e-3)return x.toExponential(2);return String(+x.toFixed(n))};
+const sv=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
+const num=id=>{const e=$(id);return e.value===""?NaN:+e.value};
+
+/* ---------- 描画 ---------- */
+function axis(kind){if(kind==="h")return{x0:S.mu-4*S.sd,x1:S.mu+4*S.sd};const o=dist(dk());return{x0:o.m-4*o.s,x1:o.m+4*o.s}}
+const PD=34,VW=720;
+function drawH(){
+ const p=PR(S.pid),{x0,x1}=axis("h"),Ht=250,top=24,base=Ht-34;
+ const X=v=>PD+(v-x0)/(x1-x0)*(VW-2*PD);
+ const dens=x=>Math.exp(-Math.pow((x-S.mu)/S.sd,2)/2)/(S.sd*Math.sqrt(2*Math.PI));
+ const mx=dens(S.mu),Y=d=>base-d/mx*(base-top);
+ const clamp=v=>Math.max(x0,Math.min(x1,v));
+ let line=[];for(let i=0;i<=140;i++){const x=x0+(x1-x0)*i/140;line.push(X(x)+","+Y(dens(x)).toFixed(2))}
+ const H=hFromW(S.w),hc=clamp(H),g=S.dir==="high"?[hc,x1]:[x0,hc];
+ let area=`M${X(g[0])},${base}`;for(let i=0;i<=60;i++){const x=g[0]+(g[1]-g[0])*i/60;area+=`L${X(x)},${Y(dens(x)).toFixed(2)}`}area+=`L${X(g[1])},${base}Z`;
+ let ticks="";for(let k=-3;k<=3;k++){const v=S.mu+k*S.sd;ticks+=`<line x1="${X(v)}" x2="${X(v)}" y1="${base}" y2="${base+4}" stroke="#94a3b8"/><text x="${X(v)}" y="${base+18}" text-anchor="middle" font-size="11" fill="#64748b">${f(v,1)}</text>`}
+ const hx=hov&&hov.kind==="h"?clamp(hFromW(hov.w)):null;
+ $("cH").innerHTML=`<path d="${area}" fill="${'rgba(15,118,110,.2)'}"/>
+ <polyline points="${line.join(" ")}" fill="none" stroke="#334155" stroke-width="2"/>
+ <line x1="${PD}" x2="${VW-PD}" y1="${base}" y2="${base}" stroke="#cbd5e1"/>${ticks}
+ <line x1="${X(hc)}" x2="${X(hc)}" y1="${top}" y2="${base}" stroke="#0f766e" stroke-width="2"/>
+ <text x="${X(hc)+6}" y="${top+10}" font-size="12" fill="#0f766e" font-weight="600">${f(H,2)} ${p.unit}</text>
+ ${hx!==null?`<line x1="${X(hx)}" x2="${X(hx)}" y1="${top}" y2="${base}" stroke="#0ea5e9" stroke-dasharray="4 3"/>`:""}
+ <text x="${PD}" y="14" font-size="11" fill="#64748b">${p.label}（${S.dir==="high"?"高いほど上位":"低いほど上位"}）</text>`;
 }
-function fillPresets(){$("preset").innerHTML=P.filter(p=>p.stat===S.stat).map(p=>`<option value="${p.id}">${p.label}</option>`).join("")}
-function setPreset(id){const p=PR(id);S.pid=id;S.stat=p.stat;S.mu=p.mu;S.sd=p.sd;S.dir=p.dir;$("stat").value=p.stat;fillPresets();$("preset").value=id;$("unit").textContent="単位: "+p.unit;$("srcNote").textContent=p.note+"　出典: "+S_[p.src].n;render()}
+function drawG(){
+ const k=dk(),o=dist(k),{x0,x1}=axis("g"),Ht=210,top=24,base=Ht-34;
+ const X=v=>PD+(v-x0)/(x1-x0)*(VW-2*PD),pmax=Math.max(...o.pm),Y=p=>base-p/pmax*(base-top);
+ const bw=(VW-2*PD)/(x1-x0)*o.M*.82,G=gFromW(S.w,k),good=v=>S.dir==="high"?v>=G:v<=G;
+ let bars="";o.u.forEach((v,i)=>{if(v<x0||v>x1)return;bars+=`<rect x="${X(v)-bw/2}" y="${Y(o.pm[i])}" width="${bw}" height="${base-Y(o.pm[i])}" rx="2" fill="${good(v)?'#0f766e':'#cbd5e1'}"/>`});
+ let ticks="";for(let j=-3;j<=3;j++){const v=o.m+j*o.s;ticks+=`<line x1="${X(v)}" x2="${X(v)}" y1="${base}" y2="${base+4}" stroke="#94a3b8"/><text x="${X(v)}" y="${base+18}" text-anchor="middle" font-size="11" fill="#64748b">${f(v,0)}</text>`}
+ const gc=Math.max(x0,Math.min(x1,G)),gx=hov&&hov.kind==="g"?Math.max(x0,Math.min(x1,gFromW(hov.w,k))):null;
+ const inR=G>=o.lo&&G<=o.hi;
+ $("cG").innerHTML=`<line x1="${PD}" x2="${VW-PD}" y1="${base}" y2="${base}" stroke="#cbd5e1"/>${bars}${ticks}
+ <line x1="${X(gc)}" x2="${X(gc)}" y1="${top}" y2="${base}" stroke="#0f766e" stroke-width="2"/>
+ <text x="${X(gc)+6}" y="${top+10}" font-size="12" fill="#0f766e" font-weight="600">${f(G,1)}</text>
+ ${gx!==null?`<line x1="${X(gx)}" x2="${X(gx)}" y1="${top}" y2="${base}" stroke="#0ea5e9" stroke-dasharray="4 3"/>`:""}
+ <text x="${PD}" y="14" font-size="11" fill="#64748b">${DL[DT?ED[S.ed][S.stat]:""]}　ダイス分布の${inR?"離散確率":"正規近似（範囲外）"}</text>`;
+}
+function drawSum(){
+ const w=hov?hov.w:S.w,p=PR(S.pid),k=dk(),H=hFromW(w),G=gFromW(w,k),L=lnQ(w),o=dist(k),inR=G>=o.lo&&G<=o.hi;
+ $("sum").innerHTML=`<div class="eyebrow">${hov?"カーソル位置":"現在の値"}</div>
+ <div class="big">上位 ${pStr(L)}</div><div class="small">${oneIn(L)}</div>
+ <div class="small">平均から ${f(w,2)} σ</div>
+ <dl class="kv">
+  <dt>通常値（×${o.M}）</dt><dd>${f(G,1)}<br><span class="small">ダイス合計 ${f(G/o.M,2)}${inR?"":"（範囲外・正規近似）"}</span></dd>
+  <dt>現実値</dt><dd>${f(H,2)} ${p.unit}</dd>
+  ${p.t&&H>0?`<dt>100m換算</dt><dd>${f(360/H,2)} 秒</dd>`:""}
+  <dt>指標</dt><dd>${p.label}</dd>
+ </dl>
+ ${flag(p,H)?`<div class="warn">⚠ 人類の現実的な範囲（${p.lim[0]}–${p.lim[1]}）の外。到達不可能な換算です。</div>`:""}
+ <p class="small">${p.note}。${badge(p.st)} 出典: ${SRC[p.src].n}</p>
+ <p class="small">正規分布による近似です。ダイスの範囲外や極端な値は外挿のため、数値は目安です。</p>`;
+}
+function renderViews(){drawH();drawG();drawSum()}
+function renderInputs(){
+ const p=PR(S.pid),k=dk(),L=lnQ(S.w);
+ sv("g",f(gFromW(S.w,k),1));sv("h",f(hFromW(S.w),2));sv("p",pInput(L));
+ $("unit").textContent="単位: "+p.unit;
+ $("srcNote").textContent="指標: "+p.label+"　μ "+p.mu+"・σ "+p.sd+"　"+p.note;
+ $("edNote").textContent="ダイス方式: "+(S.ed===6?DL[k].replace("×5","×1"):DL[k])+"（"+S.stat+"）。通常値（シート記載値）はダイス合計の"+(S.ed===6?1:5)+"倍。"+(S.ed===6?" 6版は×1で計算（ご指摘に基づく）。6版の原典での確認をおすすめします。":"");
+}
+function renderTables(){
+ $("proxy").innerHTML=`<table><tr><th>指標</th><th>換算値</th><th>単位</th><th>100m換算</th><th>状態</th></tr>${P.filter(x=>x.stat===S.stat).map(x=>{const v=x.dir==="high"?x.mu+x.sd*S.w:x.mu-x.sd*S.w;return `<tr class="pick" onclick="pick('${x.id}')"><td>${x.label}</td><td>${f(v,2)}${flag(x,v)?" ⚠":""}</td><td>${x.unit}</td><td>${x.t&&v>0?f(360/v,2)+" 秒":"—"}</td><td>${badge(x.st)}</td></tr>`}).join("")}</table>`;
+ $("allStat").innerHTML=`<table><tr><th>能力値</th><th>ダイス</th><th>通常値（シート記載値）</th><th>ダイス合計</th></tr>${STATS.map(s=>{const g=gFromW(S.w,ED[S.ed][s.id]);return `<tr class="pick" onclick="chooseStat('${s.id}')"><td>${s.label}</td><td>${DL[ED[S.ed][s.id]].replace("×5",S.ed===6?"×1":"×5")}</td><td>${f(g,1)}</td><td>${f(g/(S.ed===6?1:5),2)}</td></tr>`}).join("")}</table>`;
+}
+function render(){renderInputs();renderViews();renderTables()}
+function fillSelects(){
+ $("stat").innerHTML=STATS.map(s=>`<option value="${s.id}">${s.label}</option>`).join("");
+ $("preset").innerHTML=P.filter(p=>p.stat===S.stat).map(p=>`<option value="${p.id}">${p.label}</option>`).join("");
+ $("stat").value=S.stat;$("preset").value=S.pid;
+}
+function setPreset(id){const p=PR(id);S.pid=id;S.stat=p.stat;S.mu=p.mu;S.sd=p.sd;S.dir=p.dir;fillSelects();$("dir").value=S.dir;$("mu").value=S.mu;$("sd").value=S.sd;render()}
 function chooseStat(id){setPreset(P.find(p=>p.stat===id).id)}
 function pick(id){setPreset(id)}
 
 /* ---------- 入力 ---------- */
-$("stat").innerHTML=ST.map(s=>`<option value="${s.id}">${s.label}（${DT[s.dice].l}）</option>`).join("");
 $("stat").onchange=e=>chooseStat(e.target.value);
 $("preset").onchange=e=>setPreset(e.target.value);
-$("g").oninput=()=>{const v=num("g");if(isFinite(v)){S.q=1-gCum(v,dk());render()}};
-$("gr").oninput=()=>{S.q=1-gCum(+$("gr").value,dk());render()};
-$("gp").oninput=()=>{const v=num("gp");if(isFinite(v)){S.q=v/100;render()}};
-$("h").oninput=()=>{const v=num("h");if(isFinite(v)){S.q=qFromH(v);render()}};
-$("hp").oninput=()=>{const v=num("hp");if(isFinite(v)){S.q=v/100;render()}};
+$("g").oninput=()=>{const v=num("g");if(isFinite(v)){S.w=wFromG(v,dk());render()}};
+$("h").oninput=()=>{const v=num("h");if(isFinite(v)){S.w=wFromH(v);render()}};
+$("p").oninput=()=>{const L=parseP($("p").value);if(isFinite(L)){S.w=wFromLQ(L);render()}};
 $("mu").oninput=()=>{const v=num("mu");if(isFinite(v)){S.mu=v;render()}};
 $("sd").oninput=()=>{const v=num("sd");if(isFinite(v)&&v>0){S.sd=v;render()}};
 $("dir").onchange=()=>{S.dir=$("dir").value;render()};
 $("reset").onclick=()=>setPreset(S.pid);
+document.querySelectorAll("#edSeg button").forEach(b=>b.onclick=()=>{S.ed=+b.dataset.ed;document.querySelectorAll("#edSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
 
-/* ---------- 一覧・出典 ---------- */
-$("list").innerHTML=ST.map(s=>{const items=P.filter(x=>x.stat===s.id);return `<details><summary>${s.label}（${items.length}）</summary><div class="tw"><table><tr><th>指標</th><th>μ</th><th>σ</th><th>状態</th><th>注・出典</th></tr>${items.map(x=>`<tr><td>${x.label}</td><td>${x.mu} ${x.unit}</td><td>${x.sd}</td><td>${badge(x.st)}</td><td>${x.note}<br><span class="small">${S_[x.src].n}</span></td></tr>`).join("")}</table></div></details>`}).join("");
-$("refs").innerHTML=Object.values(S_).map(x=>`<div class="ref"><b>${x.n}</b><br>${x.d}${x.u?` <a href="${x.u}" target="_blank" rel="noopener">資料を開く ↗</a>`:""}</div>`).join("")+`<p class="small">「仮置き」「仮想」の値は出典が確定していません。実データで置き換えてください。</p>`;
+/* ---------- グラフ上のカーソル連動・クリックで確定 ---------- */
+function bindChart(id,kind){const el=$(id);
+ el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*VW,{x0,x1}=axis(kind);
+  const v=x0+(px-PD)/(VW-2*PD)*(x1-x0);hov={kind,w:kind==="h"?wFromH(v):wFromG(v,dk())};renderViews()});
+ el.addEventListener("pointerleave",()=>{hov=null;renderViews()});
+ el.addEventListener("click",()=>{if(hov){S.w=hov.w;hov=null;render()}});
+}
+bindChart("cH","h");bindChart("cG","g");
 
+/* ---------- 一覧・参照 ---------- */
+$("list").innerHTML=STATS.map(s=>{const items=P.filter(x=>x.stat===s.id);return `<details><summary>${s.label}（${items.length}）</summary><div class="tw"><table><tr><th>指標</th><th>μ</th><th>σ</th><th>状態</th><th>注・出典</th></tr>${items.map(x=>`<tr><td>${x.label}</td><td>${x.mu} ${x.unit}</td><td>${x.sd}</td><td>${badge(x.st)}</td><td>${x.note}<br><span class="small">${SRC[x.src].n}</span></td></tr>`).join("")}</table></div></details>`}).join("");
+$("refs").innerHTML=Object.values(SRC).map(x=>`<div class="ref"><b>${x.n}</b><br>${x.d}${x.u?` <a href="${x.u}" target="_blank" rel="noopener">資料を開く ↗</a>`:""}</div>`).join("");
+
+/* ---------- 初期化：ゲーム値100（DEX）から開始 ---------- */
 setPreset("spr_m");
-S.q=1-gCum(100,"3d6");
+S.w=wFromG(100,ED[7].DEX);
 render();
 </script></body></html>
